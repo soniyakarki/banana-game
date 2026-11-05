@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ec4899">
+  <title>Banana Count</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1>🍌 Banana Count</h1>
+  <p id="user-bar" hidden>Playing as <b id="username"></b> · <button id="logout" class="link">Log out</button></p>
+
+  <section id="auth" hidden>
+    <h2>Log in or register</h2>
+    <form id="auth-form">
+      <label>Username <input name="username" required minlength="3" maxlength="20" autocomplete="username"></label>
+      <label>Password <input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+      <div class="row">
+        <button value="login">Log in</button>
+        <button value="register" class="alt">Register</button>
+      </div>
+      <p id="auth-msg" class="msg" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="menu" hidden>
+    <h2>Find the missing digit</h2>
+    <p>Each banana puzzle hides one digit (0-9). Answer before the timer runs out. Three wrong answers and it's over.</p>
+    <div class="row" role="radiogroup" aria-label="Difficulty">
+      <label class="chip"><input type="radio" name="level" value="easy" checked> Easy<small>30s · ×1</small></label>
+      <label class="chip"><input type="radio" name="level" value="medium"> Medium<small>20s · ×2</small></label>
+      <label class="chip"><input type="radio" name="level" value="hard"> Hard<small>10s · ×3</small></label>
+    </div>
+    <button id="start">Start game</button>
+    <p id="menu-msg" class="msg" role="alert"></p>
+
+    <h2>Leaderboard</h2>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Level</th></tr></thead>
+      <tbody id="board"></tbody>
+    </table>
+  </section>
+
+  <section id="play" hidden>
+    <div class="hud">
+      <span id="lives" aria-label="Lives left"></span>
+      <span>Score <b id="score">0</b></span>
+      <span><b id="time">0</b>s</span>
+    </div>
+    <div class="bar"><div id="bar"></div></div>
+    <img id="puzzle" alt="Banana puzzle with one missing digit">
+    <div id="pad" aria-label="Pick the missing digit"></div>
+    <p id="feedback" class="msg" role="status"></p>
+    <p class="hint">Tip: you can also press 0-9 on your keyboard.</p>
+  </section>
+
+  <section id="over" hidden>
+    <h2>Game over</h2>
+    <p>Final score: <b id="final">0</b></p>
+    <button id="again">Back to menu</button>
+  </section>
+</main>
+<script type="module" src="assets/main.js"></script>
+</body>
+</html>
