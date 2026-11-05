@@ -1,0 +1,7 @@
+# runtime data: holds users and password hashes, never commit
+storage/*.sqlite
+storage/*.sqlite-*
+
+# tooling / OS
+.remember/
+.DS_Store
