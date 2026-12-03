@@ -1,67 +1,323 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ec4899">
-  <title>Banana Count</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <meta name="theme-color" content="#070b14" id="theme-meta">
+  <title>Banana Count — Arcade Equation Studio</title>
+  <link rel="stylesheet" href="assets/style.css?v=20261203">
 </head>
 <body>
-<main>
-  <h1>🍌 Banana Count</h1>
-  <p id="user-bar" hidden>Playing as <b id="username"></b> · <button id="logout" class="link">Log out</button></p>
+<div class="aurora-bg" aria-hidden="true">
+  <span class="aurora-blob aurora-1"></span>
+  <span class="aurora-blob aurora-2"></span>
+  <span class="aurora-blob aurora-3"></span>
+</div>
+<canvas id="aurora-canvas" class="aurora-canvas" aria-hidden="true"></canvas>
 
-  <section id="auth" hidden>
-    <h2>Log in or register</h2>
-    <form id="auth-form">
-      <label>Username <input name="username" required minlength="3" maxlength="20" autocomplete="username"></label>
-      <label>Password <input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
-      <div class="row">
-        <button value="login">Log in</button>
-        <button value="register" class="alt">Register</button>
+<div class="app-shell">
+  <header class="navbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🍌</span>
+      <div>
+        <h1 class="shiny-text">Banana Count</h1>
+        <p class="tagline">Arcade Visual Equation Studio</p>
       </div>
-      <p id="auth-msg" class="msg" role="alert"></p>
-    </form>
-  </section>
-
-  <section id="menu" hidden>
-    <h2>Find the missing digit</h2>
-    <p>Each banana puzzle hides one digit (0-9). Answer before the timer runs out. Three wrong answers and it's over.</p>
-    <div class="row" role="radiogroup" aria-label="Difficulty">
-      <label class="chip"><input type="radio" name="level" value="easy" checked> Easy<small>30s · ×1</small></label>
-      <label class="chip"><input type="radio" name="level" value="medium"> Medium<small>20s · ×2</small></label>
-      <label class="chip"><input type="radio" name="level" value="hard"> Hard<small>10s · ×3</small></label>
     </div>
-    <button id="start">Start game</button>
-    <p id="menu-msg" class="msg" role="alert"></p>
 
-    <h2>Leaderboard</h2>
-    <table>
-      <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Level</th></tr></thead>
-      <tbody id="board"></tbody>
-    </table>
-  </section>
+    <div class="nav-right">
+      <div id="user-bar" class="user-pill" hidden>
+        <span class="avatar" id="avatar" aria-hidden="true">B</span>
+        <span class="user-name"><b id="username"></b></span>
+        <span id="personal-best" class="best-pill" hidden>Best <b id="best-val" class="num">0</b></span>
+        <button id="logout" class="btn-link" type="button">Log out</button>
+      </div>
 
-  <section id="play" hidden>
-    <div class="hud">
-      <span id="lives" aria-label="Lives left"></span>
-      <span>Score <b id="score">0</b></span>
-      <span><b id="time">0</b>s</span>
+      <div class="controls" aria-label="Appearance and audio controls">
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" class="theme-dot is-active" data-theme-btn="midnight" title="Midnight Gold theme" aria-label="Midnight Gold theme"></button>
+          <button type="button" class="theme-dot" data-theme-btn="ocean" title="Cyber Ocean theme" aria-label="Cyber Ocean theme"></button>
+          <button type="button" class="theme-dot" data-theme-btn="daylight" title="Daylight Studio theme" aria-label="Daylight Studio theme"></button>
+        </div>
+        <button type="button" id="sfx-toggle" class="icon-btn" title="Toggle sound effects (M)" aria-label="Toggle sound effects">🔊</button>
+        <button type="button" id="help-btn" class="icon-btn" title="How to play" aria-label="How to play">?</button>
+      </div>
     </div>
-    <div class="bar"><div id="bar"></div></div>
-    <img id="puzzle" alt="Banana puzzle with one missing digit">
-    <div id="pad" aria-label="Pick the missing digit"></div>
-    <p id="feedback" class="msg" role="status"></p>
-    <p class="hint">Tip: you can also press 0-9 on your keyboard.</p>
-  </section>
+  </header>
 
-  <section id="over" hidden>
-    <h2>Game over</h2>
-    <p>Final score: <b id="final">0</b></p>
-    <button id="again">Back to menu</button>
-  </section>
-</main>
-<script type="module" src="assets/main.js"></script>
+  <main class="workspace">
+    <!-- AUTH SPLIT VIEW -->
+    <section id="auth" class="auth-layout screen" hidden>
+      <div class="card spotlight-card hero-card" data-spotlight>
+        <span class="hero-pill shiny-text">6 Arcade Modes · Live Puzzles</span>
+        <h2 class="hero-title blur-reveal">Crack the hidden digit before the clock hits zero.</h2>
+        <p class="sub">Every round pulls a live visual equation puzzle. The banana stands for one digit (0–9) everywhere it appears.</p>
+        <div class="demo-equation">
+          <span class="eq-label">Sample Puzzle</span>
+          <div class="eq-row">
+            <code>7🍌7 − 215 = 572</code>
+            <span class="eq-arrow">→</span>
+            <span class="eq-badge">🍌 = 8</span>
+          </div>
+        </div>
+        <div class="feature-pills">
+          <span class="f-pill">⚡ Blitz 60s</span>
+          <span class="f-pill">⏱️ Time Rush</span>
+          <span class="f-pill">🔥 Combo Survival</span>
+          <span class="f-pill">💀 Sudden Death</span>
+        </div>
+      </div>
+
+      <div class="card spotlight-card auth-card" data-spotlight>
+        <div class="tabs animated-tabs auth-tabs" id="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="tab is-active" data-auth-mode="login">Log in</button>
+          <button type="button" class="tab" data-auth-mode="register">Create Account</button>
+        </div>
+        <h2 id="auth-heading">Sign in to play</h2>
+        <p class="sub" id="auth-sub">Resume saved runs and post scores to mode leaderboards.</p>
+        <form id="auth-form">
+          <label>Username <input name="username" required minlength="3" maxlength="20" autocomplete="username" placeholder="3–20 letters, digits, or _"></label>
+          <label>Password <input name="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
+          <button id="auth-submit" type="submit" class="btn-primary btn-shimmer btn-lg">Log in</button>
+          <p id="auth-msg" class="msg error" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- LOBBY DASHBOARD VIEW -->
+    <section id="menu" class="lobby-layout screen" hidden>
+      <div class="lobby-main">
+        <div class="bento-stats">
+          <div class="bento-tile spotlight-card" data-spotlight>
+            <span class="bento-kicker">Personal Best</span>
+            <strong id="menu-best" class="num">0</strong>
+          </div>
+          <div class="bento-tile spotlight-card" data-spotlight>
+            <span class="bento-kicker">Ranked Runs</span>
+            <strong id="menu-games" class="num">0</strong>
+          </div>
+          <div class="bento-tile spotlight-card" data-spotlight>
+            <span class="bento-kicker">Game Modes</span>
+            <strong class="num">6</strong>
+          </div>
+          <div class="bento-tile bento-accent spotlight-card" data-spotlight>
+            <span class="bento-kicker">Banana API</span>
+            <strong class="live-dot">Online</strong>
+          </div>
+        </div>
+
+        <div class="card spotlight-card" data-spotlight>
+          <div class="section-head">
+            <h2>Select Game Mode</h2>
+            <span class="pill-note shiny-text">6 Modes</span>
+          </div>
+
+          <div class="mode-grid" role="radiogroup" aria-label="Game Mode">
+            <label class="mode-card spotlight-card" data-spotlight>
+              <input type="radio" name="mode" value="classic" checked>
+              <span class="mode-top"><span class="mode-ico">🎯</span><strong>Classic</strong><span class="mode-tag">Ranked</span></span>
+              <small>3 lives · Per-puzzle clock</small>
+            </label>
+            <label class="mode-card spotlight-card" data-spotlight>
+              <input type="radio" name="mode" value="blitz">
+              <span class="mode-top"><span class="mode-ico">⚡</span><strong>Blitz 60s</strong><span class="mode-tag">Ranked</span></span>
+              <small>60s sprint · −5s on miss</small>
+            </label>
+            <label class="mode-card spotlight-card" data-spotlight>
+              <input type="radio" name="mode" value="rush">
+              <span class="mode-top"><span class="mode-ico">⏱️</span><strong>Time Rush</strong><span class="mode-tag accent">+4s / −4s</span></span>
+              <small>30s start · +4s solve · −4s miss</small>
+            </label>
+            <label class="mode-card spotlight-card" data-spotlight>
+              <input type="radio" name="mode" value="survival">
+              <span class="mode-top"><span class="mode-ico">🔥</span><strong>Combo Survival</strong><span class="mode-tag accent">2.25× Max</span></span>
+              <small>2 lives · Escalating streak bonus</small>
+            </label>
+            <label class="mode-card spotlight-card" data-spotlight>
+              <input type="radio" name="mode" value="sudden">
+              <span class="mode-top"><span class="mode-ico">💀</span><strong>Sudden Death</strong><span class="mode-tag accent">1.5× Pts</span></span>
+              <small>1 life · Zero mistakes allowed</small>
+            </label>
+            <label class="mode-card spotlight-card" data-spotlight>
+              <input type="radio" name="mode" value="zen">
+              <span class="mode-top"><span class="mode-ico">🧘</span><strong>Zen Practice</strong><span class="mode-tag muted">Unranked</span></span>
+              <small>Untimed · Unlimited lives</small>
+            </label>
+          </div>
+
+          <div class="section-head">
+            <h2>Difficulty</h2>
+            <span id="diff-hint" class="sub-inline">Sets puzzle clock &amp; score multiplier</span>
+          </div>
+          <div class="row diff-row" role="radiogroup" aria-label="Difficulty">
+            <label class="chip"><input type="radio" name="level" value="easy" checked> Easy<small data-diff="easy">30s · ×1</small></label>
+            <label class="chip"><input type="radio" name="level" value="medium"> Medium<small data-diff="medium">20s · ×2</small></label>
+            <label class="chip"><input type="radio" name="level" value="hard"> Hard<small data-diff="hard">10s · ×3</small></label>
+          </div>
+
+          <button id="start" class="btn-primary btn-shimmer btn-lg star-border" type="button">
+            <span id="start-label">Launch Classic · Easy</span>
+          </button>
+          <p id="menu-msg" class="msg error" role="alert"></p>
+        </div>
+      </div>
+
+      <aside class="lobby-side">
+        <div class="card spotlight-card leaderboard-card" data-spotlight>
+          <div class="section-head">
+            <h2>Leaderboard</h2>
+            <span class="sub-inline">Top 10</span>
+          </div>
+          <div class="tabs animated-tabs board-tabs-wrap" id="board-tabs" role="tablist" aria-label="Filter leaderboard by mode">
+            <button type="button" class="tab is-active" data-board-mode="all">All</button>
+            <button type="button" class="tab" data-board-mode="classic">Classic</button>
+            <button type="button" class="tab" data-board-mode="blitz">Blitz</button>
+            <button type="button" class="tab" data-board-mode="rush">Rush</button>
+            <button type="button" class="tab" data-board-mode="survival">Combo</button>
+            <button type="button" class="tab" data-board-mode="sudden">Sudden</button>
+          </div>
+          <div id="podium" class="podium" hidden></div>
+          <table>
+            <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Mode</th><th>Lvl</th></tr></thead>
+            <tbody id="board"></tbody>
+          </table>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ACTIVE GAMEPLAY ARENA VIEW -->
+    <section id="play" class="arena-layout screen" hidden>
+      <div class="arena-stage card spotlight-card" data-spotlight>
+        <div class="play-top">
+          <div class="play-badges">
+            <span id="play-mode-badge" class="mode-badge">Classic</span>
+            <span id="play-diff-badge" class="diff-badge">Easy</span>
+            <span id="play-mult-badge" class="mult-badge" hidden>1.0×</span>
+          </div>
+          <button id="quit-btn" class="btn-ghost" type="button">End Run</button>
+        </div>
+
+        <div class="bar" id="bar-wrap"><div id="bar"></div></div>
+
+        <div class="puzzle-frame star-border is-loading" id="puzzle-frame">
+          <div class="puzzle-skeleton" aria-hidden="true">Fetching live puzzle…</div>
+          <img id="puzzle" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Banana puzzle with one missing digit">
+        </div>
+
+        <div id="reveal" class="reveal" role="status" aria-live="polite" hidden>
+          <div class="reveal-top">
+            <div class="reveal-icon" id="reveal-icon" aria-hidden="true"></div>
+            <div class="reveal-body">
+              <strong id="reveal-title" class="blur-reveal"></strong>
+              <span id="reveal-sub"></span>
+            </div>
+            <div class="reveal-answer" id="reveal-answer" hidden>
+              <small>Answer</small>
+              <b id="reveal-digit"></b>
+            </div>
+            <button type="button" id="reveal-next" class="btn-next" hidden>Next →</button>
+          </div>
+          <div class="reveal-timer-track"><div id="reveal-progress" class="reveal-timer-fill"></div></div>
+        </div>
+      </div>
+
+      <aside class="arena-deck">
+        <div class="card spotlight-card telemetry-card" data-spotlight>
+          <div class="hud">
+            <div class="hud-item">
+              <span class="hud-label">Lives</span>
+              <span id="lives" class="hud-val" aria-label="Lives left"></span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">Streak</span>
+              <span id="streak" class="hud-val streak-val">0</span>
+            </div>
+            <div class="hud-item score-wrap">
+              <span class="hud-label">Score</span>
+              <b id="score" class="hud-val num">0</b>
+              <span id="score-pop" class="score-pop" aria-hidden="true"></span>
+            </div>
+            <div class="hud-item" id="timer-hud">
+              <span class="hud-label">Clock</span>
+              <div class="timer-ring-wrap">
+                <svg class="timer-ring" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle class="ring-track" cx="18" cy="18" r="15.5"></circle>
+                  <circle class="ring-fill" id="ring-fill" cx="18" cy="18" r="15.5"></circle>
+                </svg>
+                <span class="hud-val num timer-text"><b id="time">0</b><span id="time-unit">s</span></span>
+              </div>
+              <span id="time-pop" class="time-pop" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div id="pad" class="numpad" aria-label="Pick the missing digit"></div>
+          <p class="hint">Keys <strong>0–9</strong> answer · <strong>Space</strong> skips reveal · <strong>M</strong> mutes</p>
+        </div>
+
+        <div class="card spotlight-card feed-card" data-spotlight>
+          <div class="section-head">
+            <h2>Run Feed</h2>
+            <span class="sub-inline" id="feed-accuracy">0 / 0 solved</span>
+          </div>
+          <ul id="round-log" class="round-log">
+            <li class="round-empty">Solve your first puzzle to start the live feed.</li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- GAME OVER VIEW -->
+    <section id="over" class="card spotlight-card meteors-card over-layout screen" data-spotlight hidden>
+      <div class="over-header">
+        <div class="grade-ring" id="over-grade">A</div>
+        <div>
+          <div class="over-badge shiny-text" id="over-badge">Run Complete</div>
+          <h2 id="over-title" class="blur-reveal">Game Over</h2>
+          <p class="sub" id="over-grade-label">Sharp Solver</p>
+        </div>
+      </div>
+
+      <p class="final-wrap">Final Score <b id="final" class="num">0</b></p>
+      <p id="over-recap" class="over-recap" hidden></p>
+
+      <div class="stats-grid">
+        <div class="stat-box spotlight-card" data-spotlight><span class="stat-label">Puzzles</span><b id="stat-rounds" class="num">0</b></div>
+        <div class="stat-box spotlight-card" data-spotlight><span class="stat-label">Accuracy</span><b id="stat-acc" class="num">0%</b></div>
+        <div class="stat-box spotlight-card" data-spotlight><span class="stat-label">Best Streak</span><b id="stat-streak" class="num">0</b></div>
+        <div class="stat-box spotlight-card" data-spotlight><span class="stat-label">Mode</span><b id="stat-mode">Classic</b></div>
+      </div>
+
+      <div class="row over-actions">
+        <button id="play-again" class="btn-primary btn-shimmer" type="button">Play Again</button>
+        <button id="again" class="btn-secondary" type="button">Return to Lobby</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="help-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="modal card spotlight-card" data-spotlight>
+    <div class="section-head">
+      <h2 id="help-title">How to Play</h2>
+      <button type="button" id="help-close" class="icon-btn" aria-label="Close help">✕</button>
+    </div>
+    <p>In each puzzle, the <strong>banana (🍌)</strong> replaces one hidden digit from <strong>0 to 9</strong> everywhere it appears.</p>
+    <div class="example-box">
+      Example: <code>7🍌7 − 215 = 572</code> → <code>7🍌7 = 787</code> → Banana is <strong>8</strong>
+    </div>
+    <h3>6 Game Modes</h3>
+    <ul class="help-list">
+      <li><strong>Classic:</strong> 3 lives, per-puzzle countdown (30s / 20s / 10s).</li>
+      <li><strong>Blitz 60s:</strong> Single 60-second sprint; wrong answers cost −5s.</li>
+      <li><strong>Time Rush:</strong> Start at 30s; earn +4s per solve and lose −4s per miss.</li>
+      <li><strong>Combo Survival:</strong> 2 lives; streaks scale your multiplier up to 2.25×.</li>
+      <li><strong>Sudden Death:</strong> 1 life only, but every solve earns <strong>1.5×</strong> points.</li>
+      <li><strong>Zen Practice:</strong> Untimed with infinite lives for calm warmups.</li>
+    </ul>
+    <p class="sub">When you miss a puzzle or run out of time, the correct digit highlights in green on the keypad and in the answer banner.</p>
+  </div>
+</div>
+
+<script type="module" src="assets/main.js?v=20261203"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 /** Calls api.php?action=<name>. Sends JSON when `body` is given (POST), otherwise GET. */
-export async function api(action, body) {
-  const res = await fetch(`api.php?action=${action}`, body === undefined ? {} : {
+export async function api(action, body, params) {
+  const qs = params ? '&' + new URLSearchParams(params).toString() : '';
+  const res = await fetch(`api.php?action=${encodeURIComponent(action)}${qs}`, body === undefined ? {} : {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),

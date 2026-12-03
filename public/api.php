@@ -35,8 +35,8 @@ if ($action === 'logout') {
     out(['user' => null]);
 }
 
-$posts = ['register', 'login', 'logout', 'game_start', 'game_answer'];
-$needsLogin = ['game_start', 'game_state', 'game_answer'];
+$posts = ['register', 'login', 'logout', 'game_start', 'game_answer', 'game_quit'];
+$needsLogin = ['game_start', 'game_state', 'game_answer', 'game_quit', 'stats'];
 if (in_array($action, $posts, true) !== $isPost && $action !== '') {
     out(['error' => 'Wrong HTTP method'], 405);
 }
@@ -61,10 +61,12 @@ try {
         'me'          => out(['user' => $_SESSION['name'] ?? null]),
         'register'    => $signIn($auth->register($name, $str('password')), $name),
         'login'       => $signIn($auth->login($name, $str('password')), $name),
-        'leaderboard' => out($game->leaderboard()),
-        'game_start'  => out($game->start($uid, $str('difficulty'))),
+        'leaderboard' => out($game->leaderboard(is_string($_GET['mode'] ?? null) ? $_GET['mode'] : null)),
+        'stats'       => out($game->userStats((int) $uid)),
+        'game_start'  => out($game->start((int) $uid, $str('difficulty'), $str('mode') ?: 'classic')),
         'game_state'  => out($game->current()),
         'game_answer' => out($game->answer(is_int($in['guess'] ?? null) ? $in['guess'] : null)),
+        'game_quit'   => out($game->quit()),
         default       => out(['error' => 'Unknown action'], 404),
     };
 } catch (InvalidArgumentException $e) {
